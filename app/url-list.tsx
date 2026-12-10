@@ -21,6 +21,7 @@ export default function UrlList({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [copiedId, setCopiedId] = useState("");
+  const [deletingId, setDeletingId] = useState("");
 
   useEffect(() => {
     async function fetchUrls() {
@@ -59,6 +60,40 @@ export default function UrlList({
       setError("Unable to copy the link.");
     }
   }
+
+  async function handleDelete(id: string) {
+    const confirmed = window.confirm("Are you sure you want to delete this URL?");
+    
+    if (!confirmed) return;
+
+    try {
+      setDeletingId(id);
+      setError("");
+
+      const response = await fetch(`/api/urls/${id}`, {
+        method: "DELETE",
+      });
+
+      const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Failed to delete URL.");
+    }
+
+    setUrls((currentUrls) =>
+      currentUrls.filter((url) => url.id !== id)
+    );
+  } catch (error) {
+    setError(
+      error instanceof Error
+        ? error.message
+        : "Something went wrong while deleting the URL."
+    );
+  } finally {
+    setDeletingId("");
+  }
+  
+}
 
   return (
     <section className="space-y-5 rounded-lg border p-6">
@@ -150,6 +185,14 @@ export default function UrlList({
                         className="rounded-md border px-3 py-1.5 hover:bg-gray-100"
                       >
                         {copiedId === url.id ? "Copied!" : "Copy"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(url.id)}
+                        disabled={deletingId === url.id}
+                        className="ml-2 rounded-md border border-red-300 px-3 py-1.5 text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {deletingId === url.id ? "Deleting..." : "Delete"}
                       </button>
                     </td>
                   </tr>
