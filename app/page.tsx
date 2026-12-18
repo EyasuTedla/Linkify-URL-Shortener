@@ -1,8 +1,12 @@
 import { auth } from "../auth";
 import { redirect } from "next/navigation";
 import { logoutAction } from "./actions";
+import { connection } from "next/server";
 import UrlDashboard from "./url-dashboard";
-export default async function HomePage() {
+import { Suspense } from "react";
+
+export async function HomePageContent() {
+  await connection();
   const session = await auth();
 
   // Redirect unauthenticated users to login
@@ -35,7 +39,10 @@ export default async function HomePage() {
           </p>
         </div>
 
-        <UrlDashboard />
+        <Suspense fallback={<div>Loading...</div>}>
+          <HomePageContent />
+        </Suspense>
+
         <form action={logoutAction}>
           <button
             type="submit"

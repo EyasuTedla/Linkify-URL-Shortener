@@ -4,6 +4,8 @@
 import { useState } from "react";
 import UrlForm from "./url-form";
 import UrlList from "./url-list";
+import AnalyticsDashboard from "./analytics-dashboard";
+
 
 export default function UrlDashboard() {
   const [refreshKey, setRefreshKey] = useState(0);
@@ -17,6 +19,8 @@ export default function UrlDashboard() {
       <UrlForm onUrlCreated={handleUrlCreated} />
 
       <UrlList refreshKey={refreshKey} />
+
+      <AnalyticsDashboard refreshKey={refreshKey} />
     </div>
   );
 }
